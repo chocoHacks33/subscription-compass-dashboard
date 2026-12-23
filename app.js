@@ -92,6 +92,13 @@ function formatDate(dateString) {
   }).format(new Date(year, month - 1, day));
 }
 
+function resumeForecast(items) {
+  const paused = items.filter(item => item.status === 'Paused');
+  if (!paused.length) return 'No paused services';
+  const extra = paused.reduce((sum, item) => sum + item.monthlyCost, 0);
+  return formatCurrency(calculateYearlyForecast(items) + extra * 12) + ' if all resume';
+}
+
 function makeCell(text, className = '') {
   const cell = document.createElement('td');
   cell.textContent = text;
@@ -141,6 +148,7 @@ function renderDashboard(items) {
     ? `${formatDate(nextRenewal.renewalDate)} · ${formatCurrency(nextRenewal.monthlyCost)}`
     : 'No upcoming charge';
 
+  document.getElementById("resume-cost").textContent = resumeForecast(items);
   renderSubscriptionRows(items);
 }
 
@@ -150,6 +158,7 @@ if (typeof document !== 'undefined') {
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    resumeForecast,
     subscriptions,
     getActiveSubscriptions,
     calculateMonthlyTotal,
