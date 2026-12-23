@@ -92,6 +92,12 @@ function formatDate(dateString) {
   }).format(new Date(year, month - 1, day));
 }
 
+function averageCost(items) {
+  const count = getActiveSubscriptions(items).length;
+  if (!count) return 'No active plans';
+  return formatCurrency(calculateMonthlyTotal(items) / count) + ' per active plan';
+}
+
 function makeCell(text, className = '') {
   const cell = document.createElement('td');
   cell.textContent = text;
@@ -141,6 +147,7 @@ function renderDashboard(items) {
     ? `${formatDate(nextRenewal.renewalDate)} · ${formatCurrency(nextRenewal.monthlyCost)}`
     : 'No upcoming charge';
 
+  document.getElementById("plan-average").textContent = averageCost(items);
   renderSubscriptionRows(items);
 }
 
@@ -150,6 +157,7 @@ if (typeof document !== 'undefined') {
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    averageCost,
     subscriptions,
     getActiveSubscriptions,
     calculateMonthlyTotal,
