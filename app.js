@@ -92,6 +92,18 @@ function formatDate(dateString) {
   }).format(new Date(year, month - 1, day));
 }
 
+function categoryOverlap(items) {
+  const seen = new Set();
+  const repeated = new Set();
+  for (const item of getActiveSubscriptions(items)) {
+    const key = item.category?.trim().toLowerCase();
+    if (!key) continue;
+    if (seen.has(key)) repeated.add(key);
+    seen.add(key);
+  }
+  return repeated.size ? 'Review overlap in ' + [...repeated].join(', ') : 'No repeated active categories';
+}
+
 function makeCell(text, className = '') {
   const cell = document.createElement('td');
   cell.textContent = text;
@@ -141,6 +153,7 @@ function renderDashboard(items) {
     ? `${formatDate(nextRenewal.renewalDate)} · ${formatCurrency(nextRenewal.monthlyCost)}`
     : 'No upcoming charge';
 
+  document.getElementById("category-overlap").textContent = categoryOverlap(items);
   renderSubscriptionRows(items);
 }
 
@@ -150,6 +163,7 @@ if (typeof document !== 'undefined') {
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    categoryOverlap,
     subscriptions,
     getActiveSubscriptions,
     calculateMonthlyTotal,
