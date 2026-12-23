@@ -92,6 +92,14 @@ function formatDate(dateString) {
   }).format(new Date(year, month - 1, day));
 }
 
+function chargeCluster(items) {
+  const next = getNextRenewal(items);
+  if (!next) return '';
+  const group = getActiveSubscriptions(items).filter(item => item.renewalDate === next.renewalDate);
+  if (group.length < 2) return '';
+  return group.length + ' charges totaling ' + formatCurrency(calculateMonthlyTotal(group));
+}
+
 function makeCell(text, className = '') {
   const cell = document.createElement('td');
   cell.textContent = text;
@@ -141,6 +149,7 @@ function renderDashboard(items) {
     ? `${formatDate(nextRenewal.renewalDate)} · ${formatCurrency(nextRenewal.monthlyCost)}`
     : 'No upcoming charge';
 
+  document.getElementById("charge-cluster").textContent = chargeCluster(items);
   renderSubscriptionRows(items);
 }
 
@@ -150,6 +159,7 @@ if (typeof document !== 'undefined') {
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    chargeCluster,
     subscriptions,
     getActiveSubscriptions,
     calculateMonthlyTotal,
