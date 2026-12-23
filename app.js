@@ -92,6 +92,12 @@ function formatDate(dateString) {
   }).format(new Date(year, month - 1, day));
 }
 
+function staleDates(items) {
+  const today = getLocalISODate();
+  const stale = getActiveSubscriptions(items).filter(item => item.renewalDate < today);
+  return stale.length ? 'Past renewal dates to check · ' + stale.length : 'No past active renewals';
+}
+
 function makeCell(text, className = '') {
   const cell = document.createElement('td');
   cell.textContent = text;
@@ -141,6 +147,7 @@ function renderDashboard(items) {
     ? `${formatDate(nextRenewal.renewalDate)} · ${formatCurrency(nextRenewal.monthlyCost)}`
     : 'No upcoming charge';
 
+  document.getElementById("stale-renewals").textContent = staleDates(items);
   renderSubscriptionRows(items);
 }
 
@@ -150,6 +157,7 @@ if (typeof document !== 'undefined') {
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    staleDates,
     subscriptions,
     getActiveSubscriptions,
     calculateMonthlyTotal,
